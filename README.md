@@ -25,7 +25,7 @@ Running the switch builds:
 - Editor (Neovim config, based on kickstart.nvim, under `home/.config/nvim`)
 - Terminal (WezTerm config)
 - tmux (config + the agent-status daemon scripts)
-- Agent config (`home/AGENTS.md`, symlinked to Claude, Codex, and opencode)
+- Agent config (`home/AGENTS.md`, symlinked to Claude, Codex, Pi, and OpenCode)
 - Nerd Fonts (JetBrains Mono, Hack)
 
 ## Design notes
@@ -118,9 +118,8 @@ nix build --impure .#homeConfigurations.default.activationPackage --dry-run
   passes `--impure`).
   Nothing to edit for a different user or host.
 - **Git identity** in `home.nix` (`knowttl` / `knowttl42@gmail.com`).
-- **Agent policy** `home/AGENTS.md` started as the template author's personal
-  instructions and is symlinked to Claude / Codex / opencode. Edit it to your
-  own preferences.
+- **Agent policy** `home/AGENTS.md` is symlinked to Claude, Codex, Pi, and
+  OpenCode. Edit it to your own preferences.
 - **CPU architecture** `system` in `flake.nix` - `x86_64-linux` by default;
   use `aarch64-linux` on ARM.
 

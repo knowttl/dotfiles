@@ -38,7 +38,7 @@ He values concise output, but not at the expense of missing important context or
 Brytton prefers code that is boring in the best way.
 He likes straightforward control flow, clear naming, and small local reasoning steps.
 He is usually happier with one solid simple approach than with several layers of indirection.
-He prefers comments that explain non-obvious intent, not commentary that narrates the obvious.
+He avoids comments in code except tool directives, licence or SPDX headers, and shebangs, preferring to put rationale in commit messages, PR descriptions, or docs instead.
 He wants Markdown to stay readable and well structured.
 For substantial Markdown editing, he prefers each sentence on its own line when practical.
 He does not want agent names auto-added as commit co-authors.
