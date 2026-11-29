@@ -33,6 +33,36 @@ $ManagedFiles = @(
     Source = 'home/assets/images/seed-gundam.jpg'
     Target = '.config/wezterm/images/seed-gundam.jpg'
     Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = 'AGENTS.md'
+    Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = '.claude/CLAUDE.md'
+    Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = '.codex/AGENTS.md'
+    Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = '.pi/agent/AGENTS.md'
+    Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = '.config/opencode/AGENTS.md'
+    Platforms = @('linux', 'windows')
+  },
+  [pscustomobject]@{
+    Source = 'home/AGENTS.md'
+    Target = '.gemini/config/AGENTS.md'
+    Platforms = @('linux', 'windows')
   }
 )
 

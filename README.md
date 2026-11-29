@@ -25,7 +25,7 @@ Running the switch builds:
 - Editor (Neovim config, based on kickstart.nvim, under `home/.config/nvim`)
 - Terminal (WezTerm config)
 - tmux (config + the agent-status daemon scripts)
-- Agent config (`home/AGENTS.md`, symlinked to Claude, Codex, Pi, and OpenCode)
+- Agent config (`home/AGENTS.md`, symlinked to Claude, Codex, Pi, OpenCode, and Antigravity)
 - Nerd Fonts (JetBrains Mono, Hack)
 
 ## Design notes
@@ -118,8 +118,8 @@ nix build --impure .#homeConfigurations.default.activationPackage --dry-run
   passes `--impure`).
   Nothing to edit for a different user or host.
 - **Git identity** in `home.nix` (`knowttl` / `knowttl42@gmail.com`).
-- **Agent policy** `home/AGENTS.md` is symlinked to Claude, Codex, Pi, and
-  OpenCode. Edit it to your own preferences.
+- **Agent policy** `home/AGENTS.md` is symlinked to Claude, Codex, Pi, OpenCode,
+  and Antigravity. Edit it to your own preferences.
 - **CPU architecture** `system` in `flake.nix` - `x86_64-linux` by default;
   use `aarch64-linux` on ARM.
 
@@ -205,9 +205,10 @@ Windows home directory. That side is installed with PowerShell:
 ```
 
 It symlinks the shared `home/.config/wezterm/wezterm.lua` (and the background
-image and herdr config) into the Windows home dir, and skips Linux-only files
-like `.tmux.conf`. Windows may require Developer Mode or an elevated shell for
-symlinks; the installer falls back to hard links otherwise.
+image, herdr config, and global `home/AGENTS.md` for `~/AGENTS.md`, Claude,
+Codex, Pi, OpenCode, and Antigravity) into the Windows home dir, and skips
+Linux-only files like `.tmux.conf`. Windows may require Developer Mode or an
+elevated shell for symlinks; the installer falls back to hard links otherwise.
 
 It also merges WezTerm-matching tab keybindings from
 `home/.config/windows-terminal/keybindings.json` into any found Windows Terminal
