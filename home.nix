@@ -86,6 +86,8 @@ in
     history.extended = true;
 
     initContent = ''
+      path=("$HOME/.local/bin" ''${path:#$HOME/.local/bin})
+
       bindkey '^f' autosuggest-accept
 
       # zsh picks vi mode on its own because EDITOR contains "vi" (nvim). Keep
