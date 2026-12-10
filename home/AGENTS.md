@@ -1,25 +1,20 @@
 # Global Agent Guidelines
 
-### 1. Align Before Changing
-- State assumptions and ask a focused question when a risky or material ambiguity exists; never pick one silently.
-- Propose simpler alternatives when they exist, and prefer long-term maintainability and simplicity over quick bandaids.
-- Keep changes minimal and scoped: no unrequested features, abstractions, or configurability.
+## Judgment and Scope
+- Ask a concise question when a risky or material ambiguity exists rather than guessing silently.
+- Keep changes scoped to the request. Propose simpler alternatives or unrelated cleanup in one line instead of silently expanding scope.
+- Fix adjacent lint or test failures only when obviously broken and safe to repair. Flag other dead code or issues without deleting them.
 
-### 2. Touch Only What You Must
-- Match existing style and leave adjacent code untouched.
-- Fix adjacent lint or test failures only when obviously broken and safe to repair; flag other dead code or issues without deleting them.
-- Remove anything your changes orphaned, and keep refactors behaviour-preserving.
+## Verification
+- Reproduce real bugs as close to the end-user experience as practical before fixing them, so the fix targets the root cause.
+- Match verification to risk: run targeted checks on finished work (tests, command output, or screenshots) rather than repeating checks after every small edit or asserting it works without running it.
 
-### 3. Verify With Evidence
-- Reproduce bugs as close to the real user experience as possible before fixing them.
-- Verify every change end-to-end with concrete evidence (passing test runs, command output, or screenshots) before calling it done.
-
-### 4. Code & Writing Rules
-- No comments in code. Only tool directives, licence or SPDX headers, and shebangs are allowed; put rationale in commit messages, PR descriptions, or docs instead.
-- Never use em dashes or en dashes; use a plain hyphen or rewrite the sentence.
+## Code and Writing
+- Match the surrounding codebase's comment density and idiom. Avoid redundant comments in new code and put rationale in commit messages, PR descriptions, or docs instead.
+- Never use em dashes, en dashes, or prose semicolons. Use a plain hyphen or rewrite the sentence.
 - In long Markdown files, put each full sentence on its own line.
 
-### 5. Guardrails
+## Delegation and Guardrails
+- Use subagents only when parallel fan-out or independent context isolation pays off, not for single-file lookups. Explain tradeoffs and get approval before spawning a large swarm.
 - Never auto-add your agent name as a commit co-author.
 - Never hand-edit files marked as auto-generated (including generated `CHANGELOG.md` files).
-- Before spawning a large swarm of subagents, explain the tradeoffs and get explicit user approval.
