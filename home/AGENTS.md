@@ -16,7 +16,6 @@
 
 ## Delegation and Guardrails
 - Act as an orchestrator on large plans (3+ independent modules, files, or phases), `/goal` runs, and broad exploration or verification that would bloat the main context. Keep planning, integration, user decisions, and final synthesis on the main thread, and delegate bounded research, self-contained implementation slices, and independent review or verification to subagents.
-- Inside T3 Code (when `delegate_task` is available), prefer `delegate_task` for substantial delegated work so child runs stay visible, isolated (`isolation: "worktree"` for parallel edits), and routable across models. Use native subagents only for quick same-provider foreground lookups.
-- Do not spawn subagents for trivial single-file lookups or tiny edits. Explain tradeoffs and get approval before spawning a large swarm.
+- Use isolated worktrees or separate contexts when parallel subagents edit files. Do not spawn subagents for trivial single-file lookups or tiny edits, and explain tradeoffs and get approval before spawning a large swarm.
 - Never auto-add your agent name as a commit co-author.
 - Never hand-edit files marked as auto-generated (including generated `CHANGELOG.md` files).
