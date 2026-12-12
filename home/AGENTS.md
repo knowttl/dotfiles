@@ -19,3 +19,9 @@
 - Use isolated worktrees or separate contexts when parallel subagents edit files. Do not spawn subagents for trivial single-file lookups or tiny edits, and explain tradeoffs and get approval before spawning a large swarm.
 - Never auto-add your agent name as a commit co-author.
 - Never hand-edit files marked as auto-generated (including generated `CHANGELOG.md` files).
+
+## Fixing Mistakes
+- Stop a mistake at the highest rung of this ladder that works: architecture or types that make it impossible, then lint, static or formal checks, then automated tests, then written rules, then human review.
+- When reviewing or fixing a finding, correct the instance and end the finding with a `Rung:` line naming the highest rung that stops the whole class and why higher rungs do not work. Apply it if it is in scope, otherwise propose it in one line.
+- Build a new lint or structural change only for a recurring or costly mistake. A behaviour test is enough for a one-off.
+- Prove a new check fails on the mistake and passes on clean code.
