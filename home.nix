@@ -82,7 +82,11 @@ in
     enableBashIntegration = false;
     enableZshIntegration = false;
     globalConfig = {
-      settings.idiomatic_version_file_enable_tools = [ "node" "python" ];
+      settings = {
+        idiomatic_version_file_enable_tools = [ "node" "python" ];
+        # Prebuilt Python only. Compiling needs build packages these hosts lack.
+        python.compile = false;
+      };
       tools = {
         node = "24";
         python = "3.14";
@@ -93,11 +97,17 @@ in
     };
   };
   # Shims point at the mise binary in the Nix store, so they are rebuilt after
-  # every switch. A failed download leaves the switch working.
-  home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    run ${lib.getExe config.programs.mise.package} install --yes || echo "mise install failed, run 'mise install' by hand" >&2
-    run ${lib.getExe config.programs.mise.package} reshim
-  '';
+  # every switch. A stale version list once blocked an install until the cache
+  # was cleared, so a failure clears it and retries once. A failed download
+  # leaves the switch working.
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    let mise = lib.getExe config.programs.mise.package; in ''
+      run ${mise} install --yes \
+        || { run ${mise} cache clear && run ${mise} install --yes; } \
+        || echo "mise install failed, run 'mise install' by hand" >&2
+      run ${mise} reshim
+    ''
+  );
 
   # ---- Shell ---------------------------------------------------------------
   programs.zsh = {
