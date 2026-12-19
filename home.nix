@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   # The repo is symlinked to ~/.dotfiles by install.sh.
@@ -68,7 +68,36 @@ in
     EnvironmentFile=${dotfiles}/home/telemetry.env
   '';
   # Native coding-agent installs live in ~/.local/bin. See install.sh.
-  home.sessionPath = [ "$HOME/.local/bin" ];
+  # mise's shims come first, so every shell, including the non-interactive
+  # ones agents run, gets the runtime the current repo asks for.
+  home.sessionPath = [ "$HOME/.local/share/mise/shims" "$HOME/.local/bin" ];
+
+  # ---- Per-project runtimes ------------------------------------------------
+  # Each repo declares its versions in .node-version, .python-version or
+  # mise.toml, and mise installs a missing one on first use. These are the
+  # fallbacks for folders that declare nothing. No prompt hook: the shims
+  # work in every shell, and a hook only runs in interactive ones.
+  programs.mise = {
+    enable = true;
+    enableBashIntegration = false;
+    enableZshIntegration = false;
+    globalConfig = {
+      settings.idiomatic_version_file_enable_tools = [ "node" "python" ];
+      tools = {
+        node = "24";
+        python = "3.14";
+        go = "1.27";
+        uv = "latest";
+        ruff = "latest";
+      };
+    };
+  };
+  # Shims point at the mise binary in the Nix store, so they are rebuilt after
+  # every switch. A failed download leaves the switch working.
+  home.activation.miseInstall = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.getExe config.programs.mise.package} install --yes || echo "mise install failed, run 'mise install' by hand" >&2
+    run ${lib.getExe config.programs.mise.package} reshim
+  '';
 
   # ---- Shell ---------------------------------------------------------------
   programs.zsh = {
