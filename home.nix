@@ -93,6 +93,30 @@ in
   # work in every shell, and a hook only runs in interactive ones.
   programs.mise = {
     enable = true;
+    # Test runners give a check its own HOME. A shim then finds this config by
+    # walking up from the checkout, refuses it as untrusted and looks for tools
+    # in the empty HOME, so under another HOME the shims get the real folders.
+    # A plain mise call keeps the caller's HOME. __MISE_BIN keeps the shims
+    # pointing at this wrapper.
+    package = pkgs.symlinkJoin {
+      name = "mise-${pkgs.mise.version}";
+      inherit (pkgs.mise) version;
+      paths = [ pkgs.mise ];
+      postBuild = ''
+        rm $out/bin/mise
+        cat > $out/bin/mise <<EOF
+        #!${pkgs.runtimeShell}
+        if [ "\''${0##*/}" != mise ] && [ "\''${HOME:-${config.home.homeDirectory}}" != ${config.home.homeDirectory} ] \\
+          && [ -z "\''${MISE_CONFIG_DIR:-}\''${MISE_DATA_DIR:-}" ]; then
+          export MISE_CONFIG_DIR=${config.xdg.configHome}/mise MISE_DATA_DIR=${config.xdg.dataHome}/mise
+        fi
+        export __MISE_BIN=$out/bin/mise
+        exec -a "\$0" ${lib.getExe pkgs.mise} "\$@"
+        EOF
+        chmod +x $out/bin/mise
+      '';
+      meta.mainProgram = "mise";
+    };
     enableBashIntegration = false;
     enableZshIntegration = false;
     globalConfig = {
