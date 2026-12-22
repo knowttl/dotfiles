@@ -55,7 +55,11 @@ in
     nerd-fonts.hack
   ];
   fonts.fontconfig.enable = true;
-  home.sessionVariables.EDITOR = "nvim";
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    NPM_CONFIG_PREFIX = "$HOME/.local";
+    GOBIN = "$HOME/.local/bin";
+  };
   home.sessionVariablesExtra = ''
     set -a
     . "${dotfiles}/home/telemetry.env"
@@ -89,10 +93,10 @@ in
         python.compile = false;
       };
       tools = {
-        node = "24";
-        go = "1.27";
-        uv = "latest";
-        ruff = "latest";
+        node = "24.24.0";
+        go = "1.27.2";
+        uv = "0.14.0";
+        ruff = "0.17.8";
       };
     };
   };
@@ -113,10 +117,13 @@ in
 
   home.activation.bashMiseShims = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     for file in "$HOME/.profile" "$HOME/.bashrc"; do
-      line='export PATH="$HOME/.local/share/mise/shims:$PATH"'
-      if [ -f "$file" ] && ! grep -qxF "$line" "$file"; then
-        run sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$line" "$file"
-      fi
+      for line in \
+        'export PATH="$HOME/.local/share/mise/shims:$PATH"' \
+        'export NPM_CONFIG_PREFIX="$HOME/.local" GOBIN="$HOME/.local/bin"'; do
+        if [ -f "$file" ] && ! grep -qxF "$line" "$file"; then
+          run sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$line" "$file"
+        fi
+      done
     done
   '';
 
