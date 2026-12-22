@@ -75,7 +75,8 @@ in
   # ---- Per-project runtimes ------------------------------------------------
   # Each repo declares its versions in .node-version, .python-version or
   # mise.toml, and mise installs a missing one on first use. These are the
-  # fallbacks for folders that declare nothing. No prompt hook: the shims
+  # fallbacks for folders that declare nothing. Python has no fallback, so such
+  # folders keep the system Python and its packages. No prompt hook: the shims
   # work in every shell, and a hook only runs in interactive ones.
   programs.mise = {
     enable = true;
@@ -89,7 +90,6 @@ in
       };
       tools = {
         node = "24";
-        python = "3.14";
         go = "1.27";
         uv = "latest";
         ruff = "latest";
@@ -105,9 +105,20 @@ in
       run ${mise} install --yes \
         || { run ${mise} cache clear && run ${mise} install --yes; } \
         || echo "mise install failed, run 'mise install' by hand" >&2
+      run ${mise} install --yes python@3.14 \
+        || echo "Python 3.14 install failed, run 'mise install python@3.14' by hand" >&2
       run ${mise} reshim
     ''
   );
+
+  home.activation.bashMiseShims = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    for file in "$HOME/.profile" "$HOME/.bashrc"; do
+      line='export PATH="$HOME/.local/share/mise/shims:$PATH"'
+      if [ -f "$file" ] && ! grep -qxF "$line" "$file"; then
+        run sh -c 'printf "\n%s\n" "$1" >> "$2"' sh "$line" "$file"
+      fi
+    done
+  '';
 
   # ---- Shell ---------------------------------------------------------------
   programs.zsh = {
@@ -125,7 +136,7 @@ in
     history.extended = true;
 
     initContent = ''
-      path=("$HOME/.local/bin" ''${path:#$HOME/.local/bin})
+      path=("$HOME/.local/share/mise/shims" "$HOME/.local/bin" ''${''${path:#$HOME/.local/bin}:#$HOME/.local/share/mise/shims})
 
       bindkey '^f' autosuggest-accept
 

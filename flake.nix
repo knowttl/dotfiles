@@ -7,11 +7,13 @@
     # (e.g. nixos-26.11 / release-26.11) and run ./install.sh.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
+    nixpkgs-mise.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }:
+  outputs = { self, nixpkgs, nixpkgs-mise, home-manager, ... }:
     let
       # Distro-agnostic: this is the CPU/OS pair, not a distribution.
       # It works the same on Ubuntu, Fedora, Arch, Debian, etc.
@@ -21,6 +23,7 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true; # claude-code and friends are unfree
+        overlays = [ (_: _: { mise = nixpkgs-mise.legacyPackages.${system}.mise; }) ];
       };
     in {
       # `home-manager switch --flake .#default --impure` builds this.
