@@ -6,6 +6,8 @@ let
   # under home/ in this repo is editing your live config - no rebuild needed
   # for symlinked files.
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
+  fallbackNode = path: config.lib.file.mkOutOfStoreSymlink
+    "${config.xdg.dataHome}/mise/installs/node/${config.programs.mise.globalConfig.tools.node}/${path}";
 in
 {
   # ---- Identity ------------------------------------------------------------
@@ -136,6 +138,14 @@ in
       };
     };
   };
+  # Services do not get the shims on PATH and look in ~/.local/bin instead. A
+  # shim there would report the version of the folder the service runs in, so
+  # these links go straight to the fallback version. mise's npm script only
+  # works from its own folder, so that link skips it.
+  home.file.".local/bin/node".source = fallbackNode "bin/node";
+  home.file.".local/bin/npm".source = fallbackNode "lib/node_modules/npm/bin/npm-cli.js";
+  home.file.".local/bin/npx".source = fallbackNode "bin/npx";
+  home.file.".local/bin/corepack".source = fallbackNode "bin/corepack";
   # Shims point at the mise binary in the Nix store, so they are rebuilt after
   # every switch. A stale version list once blocked an install until the cache
   # was cleared, so a failure clears it and retries once. A failed download
