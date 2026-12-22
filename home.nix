@@ -75,15 +75,6 @@ in
   # mise's shims come first, so every shell, including the non-interactive
   # ones agents run, gets the runtime the current repo asks for.
   home.sessionPath = [ "$HOME/.local/share/mise/shims" "$HOME/.local/bin" ];
-  # Ubuntu ships python3 but no python, and mise's python shim fails when a
-  # folder declares no version. The shim falls through to this one.
-  home.file.".local/bin/python" = {
-    executable = true;
-    text = ''
-      #!/bin/sh
-      exec /usr/bin/python3 "$@"
-    '';
-  };
 
   # ---- Per-project runtimes ------------------------------------------------
   # Each repo declares its versions in .node-version, .python-version or
@@ -98,6 +89,9 @@ in
     # in the empty HOME, so under another HOME the shims get the real folders.
     # A plain mise call keeps the caller's HOME. __MISE_BIN keeps the shims
     # pointing at this wrapper.
+    # Where no Python version is declared, the shims fall through to the next
+    # python on PATH. If there is none, because Ubuntu ships no plain python or
+    # PATH is minimal, the wrapper runs the system Python.
     package = pkgs.symlinkJoin {
       name = "mise-${pkgs.mise.version}";
       inherit (pkgs.mise) version;
@@ -111,6 +105,15 @@ in
           export MISE_CONFIG_DIR=${config.xdg.configHome}/mise MISE_DATA_DIR=${config.xdg.dataHome}/mise
         fi
         export __MISE_BIN=$out/bin/mise
+        case "\''${0##*/}" in python | python3)
+          other=
+          while read -r path; do
+            [ "\$path" -ef $out/bin/mise ] || other=\$path
+          done < <(type -ap "\''${0##*/}")
+          if [ -z "\$other" ] && current=\$(${lib.getExe pkgs.mise} current python 2>/dev/null) && [ -z "\$current" ]; then
+            exec /usr/bin/python3 "\$@"
+          fi
+        esac
         exec -a "\$0" ${lib.getExe pkgs.mise} "\$@"
         EOF
         chmod +x $out/bin/mise
