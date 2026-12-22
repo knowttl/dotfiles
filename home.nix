@@ -75,6 +75,15 @@ in
   # mise's shims come first, so every shell, including the non-interactive
   # ones agents run, gets the runtime the current repo asks for.
   home.sessionPath = [ "$HOME/.local/share/mise/shims" "$HOME/.local/bin" ];
+  # Ubuntu ships python3 but no python, and mise's python shim fails when a
+  # folder declares no version. The shim falls through to this one.
+  home.file.".local/bin/python" = {
+    executable = true;
+    text = ''
+      #!/bin/sh
+      exec /usr/bin/python3 "$@"
+    '';
+  };
 
   # ---- Per-project runtimes ------------------------------------------------
   # Each repo declares its versions in .node-version, .python-version or
